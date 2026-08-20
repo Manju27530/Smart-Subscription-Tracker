@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Subscription | SubTrack</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --primary: #6366f1;
+            --primary2: #8b5cf6;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 240px;
+            height: 100vh;
+
+            background: linear-gradient(
+                180deg,
+                #111827,
+                #1e1b4b
+            );
+
+            color: white;
+            padding: 25px 18px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            font-size: 22px;
+            font-weight: 800;
+
+            margin-bottom: 45px;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 12px;
+
+            display: grid;
+            place-items: center;
+
+            background: linear-gradient(
+                135deg,
+                #6366f1,
+                #8b5cf6
+            );
+        }
+
+        .menu-title {
+            color: #9ca3af;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin: 20px 10px 10px;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: #d1d5db;
+
+            padding: 12px 14px;
+
+            border-radius: 10px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            transition: .2s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: rgba(255,255,255,.1);
+            color: white;
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            right: 18px;
+        }
+
+        .logout {
+            display: block;
+            text-align: center;
+
+            padding: 11px;
+
+            border-radius: 10px;
+
+            background: rgba(239,68,68,.85);
+
+            color: white;
+            text-decoration: none;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 240px;
+            min-height: 100vh;
+
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 30px;
+        }
+
+        .back {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .back:hover {
+            color: var(--primary);
+        }
+
+        .page-title h1 {
+            font-size: 30px;
+            margin-bottom: 7px;
+        }
+
+        .page-title p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* FORM CARD */
+
+        .form-wrapper {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .form-card {
+            background: var(--card);
+
+            border: 1px solid var(--border);
+
+            border-radius: 22px;
+
+            padding: 32px;
+
+            box-shadow:
+                0 15px 40px rgba(0,0,0,.06);
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+
+            margin-bottom: 30px;
+        }
+
+        .form-icon {
+            width: 55px;
+            height: 55px;
+
+            border-radius: 16px;
+
+            display: grid;
+            place-items: center;
+
+            font-size: 25px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #eef2ff,
+                    #f5f3ff
+                );
+        }
+
+        .form-header h2 {
+            font-size: 20px;
+        }
+
+        .form-header p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* GRID */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+
+            margin-bottom: 8px;
+        }
+
+        input,
+        select {
+            width: 100%;
+
+            padding: 13px 14px;
+
+            border-radius: 11px;
+
+            border: 1px solid var(--border);
+
+            background: #fafafa;
+
+            color: var(--text);
+
+            font-size: 13px;
+
+            outline: none;
+
+            transition: .2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+
+            background: white;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(99,102,241,.1);
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        /* BUTTONS */
+
+        .buttons {
+            display: flex;
+            justify-content: flex-end;
+
+            gap: 12px;
+
+            margin-top: 30px;
+
+            padding-top: 25px;
+
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            border: none;
+
+            padding: 12px 20px;
+
+            border-radius: 10px;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            text-decoration: none;
+
+            cursor: pointer;
+
+            transition: .2s;
+        }
+
+        .btn-cancel {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-save {
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--primary),
+                    var(--primary2)
+                );
+
+            box-shadow:
+                0 7px 18px
+                rgba(99,102,241,.25);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* TIPS */
+
+        .tips {
+            margin-top: 20px;
+
+            padding: 18px;
+
+            border-radius: 15px;
+
+            background: #eef2ff;
+
+            border: 1px solid #e0e7ff;
+        }
+
+        .tips h3 {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .tips p {
+            font-size: 11px;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 800px) {
+
+            .sidebar {
+                width: 70px;
+                padding: 20px 10px;
+            }
+
+            .logo strong,
+            .menu-title,
+            .nav a span,
+            .logout {
+                display: none;
+            }
+
+            .logo {
+                justify-content: center;
+            }
+
+            .nav a {
+                justify-content: center;
+            }
+
+            .main {
+                margin-left: 70px;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+        }
+
+        @media(max-width: 550px) {
+
+            .main {
+                padding: 15px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .page-title h1 {
+                font-size: 24px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            💳
+        </div>
+
+        <strong>
+            SubTrack
+        </strong>
+
+    </div>
+
+
+    <div class="menu-title">
+        Menu
+    </div>
+
+
+    <nav class="nav">
+
+        <a href="/dashboard">
+            📊
+            <span>Dashboard</span>
+        </a>
+
+        <a href="/add-subscription"
+           class="active">
+            ➕
+            <span>Add Subscription</span>
+        </a>
+
+        <a href="/dashboard#insights">
+            🧠
+            <span>Insights</span>
+        </a>
+
+        <a href="/dashboard#analytics">
+            📈
+            <span>Analytics</span>
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <a href="/logout"
+           class="logout">
+
+            🚪 Logout
+
+        </a>
+
+    </div>
+
+</aside>
+
+
+<!-- MAIN -->
+
+<main class="main">
+
+
+    <div class="topbar">
+
+        <div class="page-title">
+
+            <a href="/dashboard"
+               class="back">
+
+                ← Back to Dashboard
+
+            </a>
+
+            <br>
+
+            <h1>
+                Add Subscription 💳
+            </h1>
+
+            <p>
+                Track a new subscription and monitor your spending.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="form-wrapper">
+
+
+        <div class="form-card">
+
+
+            <div class="form-header">
+
+                <div class="form-icon">
+                    💳
+                </div>
+
+                <div>
+
+                    <h2>
+                        Subscription Details
+                    </h2>
+
+                    <p>
+                        Enter the details of your subscription below.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <form
+                method="POST"
+                action="/add-subscription"
+            >
+
+
+                <div class="form-grid">
+
+
+                    <!-- SERVICE -->
+
+                    <div class="field">
+
+                        <label>
+                            Service Name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="service_name"
+                            placeholder="Eg: Netflix"
+                            required
+                        >
+
+                        <span class="hint">
+                            Name of the subscription service
+                        </span>
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="field">
+
+                        <label>
+                            Category
+                        </label>
+
+                        <select
+                            name="category"
+                            required
+                        >
+
+                            <option value="">
+                                Select category
+                            </option>
+
+                            <option value="Entertainment">
+                                🎬 Entertainment
+                            </option>
+
+                            <option value="Music">
+                                🎵 Music
+                            </option>
+
+                            <option value="Shopping">
+                                🛍️ Shopping
+                            </option>
+
+                            <option value="Education">
+                                🎓 Education
+                            </option>
+
+                            <option value="Cloud Storage">
+                                ☁️ Cloud Storage
+                            </option>
+
+                            <option value="Other">
+                                📦 Other
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- AMOUNT -->
+
+                    <div class="field">
+
+                        <label>
+                            Amount (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="amount"
+                            min="0"
+                            step="0.01"
+                            placeholder="Eg: 799"
+                            required
+                        >
+
+                        <span class="hint">
+                            Subscription price
+                        </span>
+
+                    </div>
+
+
+                    <!-- BILLING -->
+
+                    <div class="field">
+
+                        <label>
+                            Billing Cycle
+                        </label>
+
+                        <select
+                            name="billing_cycle"
+                            required
+                        >
+
+                            <option value="">
+                                Select billing cycle
+                            </option>
+
+                            <option value="Monthly">
+                                Monthly
+                            </option>
+
+                            <option value="Yearly">
+                                Yearly
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- START DATE -->
+
+                    <div class="field">
+
+                        <label>
+                            Start Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="start_date"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- RENEWAL DATE -->
+
+                    <div class="field">
+
+                        <label>
+                            Renewal Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="renewal_date"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- USAGE DAYS -->
+
+                    <div class="field full">
+
+                        <label>
+                            Usage Days This Month
+                        </label>
+
+                        <input
+                            type="number"
+                            name="usage_days"
+                            min="0"
+                            max="31"
+                            value="0"
+                            placeholder="Eg: 12"
+                            required
+                        >
+
+                        <span class="hint">
+                            How many days did you actually use this service this month?
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- TIPS -->
+
+                <div class="tips">
+
+                    <h3>
+                        💡 Smart Tracking Tip
+                    </h3>
+
+                    <p>
+                        Keep your usage days updated.
+                        SubTrack uses your usage information
+                        to identify subscriptions that may not
+                        be worth the cost.
+                    </p>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+
+                <div class="buttons">
+
+                    <a
+                        href="/dashboard"
+                        class="btn btn-cancel"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="btn btn-save"
+                    >
+                        ✓ Save Subscription
+                    </button>
+
+                </div>
+
+
+            </form>
+
+
+        </div>
+
+
+    </div>
+
+
+</main>
+
+
+</body>
+
+</html>
